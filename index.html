@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ficha interactiva - Tinkercad 3D Design básico</title>
+<style>
+:root{--blue:#1769aa;--light:#eef6fc;--green:#16834a;--red:#bd3030;--ink:#203040}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:var(--ink);font:16px/1.5 Arial,sans-serif}
+header{background:linear-gradient(120deg,#123f70,#1684b8);color:white;padding:28px 18px;text-align:center}
+header h1{margin:5px 0;font-size:clamp(24px,4vw,36px)}header p{margin:5px}
+main{max-width:950px;margin:22px auto;padding:0 14px}
+.panel,.question{background:white;border:1px solid #dce5ee;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 12px #193b5510}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.pill{background:#e6f3ff;color:#145889;border-radius:20px;padding:5px 12px;font-weight:bold;font-size:13px}
+input[type=text]{padding:10px;border:1px solid #bac8d6;border-radius:8px;max-width:100%}
+.progressline{height:10px;background:#e5eaf0;border-radius:20px;overflow:hidden;margin:10px 0}.progressbar{height:100%;width:0;background:#20a05b;transition:width .2s}
+.visual{height:125px;border-radius:12px;background:linear-gradient(135deg,#e8f5ff,#f5f8fc);display:flex;align-items:center;justify-content:center;margin:12px 0;overflow:hidden}
+.visual svg{width:100%;height:115px;max-width:320px}
+.question h3{margin:0 0 10px;font-size:18px}.options{display:grid;gap:8px}
+.option{display:flex;align-items:flex-start;gap:10px;padding:10px;border:1px solid #d9e2eb;border-radius:9px;cursor:pointer}
+.option:hover{background:#f5faff;border-color:#75a9d2}.option input{margin-top:5px;accent-color:var(--blue)}
+button{border:0;border-radius:9px;padding:12px 18px;background:var(--blue);color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#526779}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.feedback{margin-top:9px;font-weight:bold}.correct{color:var(--green)}.wrong{color:var(--red)}
+#result{display:none;text-align:center}.score{font-size:42px;font-weight:bold;color:var(--green)}
+.small{font-size:13px;color:#5d6c79}.footer{text-align:center;color:#637384;font-size:13px;padding:20px}
+@media print{body{background:white}.actions,button{display:none}.panel,.question{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div>FICHA INTERACTIVA · NIVEL BÁSICO</div>
+  <h1>DISEÑO 3D CON TINKERCAD</h1>
+  <p>Evaluación de 20 preguntas · 4 alternativas · 2 intentos</p>
+</header>
+<main>
+<section class="panel">
+  <div class="meta"><span class="pill">Educación para el Trabajo / Computación</span><span class="pill">20 puntos</span><span class="pill">Dos intentos como máximo</span></div>
+  <p><b>Nombre:</b> <input type="text" id="student" placeholder="Escribe tu nombre"></p>
+  <p><b>Grado y sección:</b> <input type="text" id="grade" placeholder="Ej. 2.º A"></p>
+  <p><b>Indicaciones:</b> Lee cada pregunta y marca una sola alternativa. Responde las 20 preguntas y pulsa «Calificar evaluación». Al finalizar podrás revisar tus respuestas. Solo tienes dos intentos.</p>
+  <h3>Conoce el entorno de Tinkercad</h3>
+  <div class="visual" aria-label="Ilustración de figuras geométricas 3D">
+  <svg viewBox="0 0 320 115" role="img">
+    <g stroke="#24577b" stroke-width="2">
+      <path d="M38 48 78 28 118 48 78 69Z" fill="#9bd1f2"/><path d="M38 48v42l40 20V69Z" fill="#4c9bd0"/><path d="M78 69v41l40-20V48Z" fill="#287bb5"/>
+      <ellipse cx="174" cy="69" rx="28" ry="10" fill="#e7a4ff"/><path d="M146 69a28 28 0 0 1 56 0v-28a28 28 0 0 0-56 0Z" fill="#bd79df"/><ellipse cx="174" cy="41" rx="28" ry="10" fill="#d9a0f1"/>
+      <path d="M235 80V48l25-25 25 25v32Z" fill="#f7c66b"/><path d="M235 48h50l-25 15Z" fill="#e9a63e"/>
+    </g>
+  </svg></div>
+  <p class="small">El plano de trabajo sirve para colocar y construir objetos. Las formas geométricas se pueden mover, girar, cambiar de tamaño y combinar.</p>
+  <div class="meta"><b id="attemptLabel">Intentos utilizados: 0 de 2</b><b id="progressLabel">Respondidas: 0 de 20</b></div>
+  <div class="progressline"><div class="progressbar" id="progress"></div></div>
+</section>
+
+<form id="quiz"></form>
+<div class="actions">
+  <button type="button" id="submitBtn" onclick="gradeQuiz()">Calificar evaluación</button>
+  <button type="button" class="secondary" onclick="resetQuiz()" id="resetBtn" disabled>Realizar segundo intento</button>
+  <button type="button" class="secondary" onclick="window.print()">Imprimir ficha</button>
+</div>
+<section class="panel" id="result" aria-live="polite"></section>
+<div class="footer">Ficha educativa sobre Tinkercad 3D Design · Elaborada para uso escolar</div>
+</main>
+<script>
+const questions = [
+["¿Qué es Tinkercad 3D Design?",["Un programa para editar videos","Una plataforma para crear diseños en 3D","Un procesador de textos","Un programa para hacer cálculos"],1,"cube"],
+["¿Qué se necesita principalmente para utilizar Tinkercad en línea?",["Un navegador web y conexión a Internet","Una impresora obligatoriamente","Un escáner 3D","Un reproductor de música"],0,"web"],
+["¿Para qué sirve el plano de trabajo (Workplane)?",["Para escribir documentos","Para reproducir videos","Para colocar y construir objetos 3D","Para guardar fotografías"],2,"grid"],
+["¿Qué figura representa un sólido con seis caras cuadradas?",["Esfera","Cubo","Cono","Toroide"],1,"cube"],
+["¿Qué permite cambiar el tamaño de una figura?",["Los controladores blancos de las esquinas y lados","La herramienta de texto","El botón de ayuda","La opción de compartir"],0,"resize"],
+["¿Para qué sirve la figura llamada Box?",["Crear un cubo o prisma rectangular","Crear una línea de texto","Dibujar una fotografía","Cambiar el color del fondo"],0,"cube"],
+["¿Qué sucede cuando arrastras una esfera al plano de trabajo?",["Se elimina el plano","Se crea un objeto tridimensional","Se cierra el programa","Se imprime el diseño"],1,"sphere"],
+["¿Qué herramienta permite girar un objeto?",["La herramienta de rotación","La herramienta de texto","La opción de guardar","El botón de ayuda"],0,"rotate"],
+["¿Qué función cumple la herramienta Align (Alinear)?",["Eliminar objetos","Cambiar el idioma","Alinear dos o más objetos entre sí","Cerrar el proyecto"],2,"align"],
+["¿Para qué sirve la herramienta Group (Agrupar)?",["Separar todos los objetos","Unir objetos seleccionados en un grupo","Cambiar la conexión a Internet","Duplicar la pantalla"],1,"group"],
+["¿Qué sucede al utilizar la opción Hole (Agujero)?",["El objeto se convierte en texto","El objeto cambia de color","Permite crear un espacio vacío al agruparlo con un sólido","Se guarda automáticamente"],2,"hole"],
+["¿Qué herramienta permite duplicar una figura?",["Duplicate","Delete","Hide","Help"],0,"duplicate"],
+["¿Qué combinación permite deshacer una acción?",["Ctrl + Z","Ctrl + P","Ctrl + S","Ctrl + X"],0,"undo"],
+["¿Para qué sirve la herramienta Ruler (Regla)?",["Medir dimensiones y distancias de los objetos","Cambiar el color del objeto","Insertar música","Eliminar el proyecto"],0,"ruler"],
+["¿Qué permite hacer la herramienta Mirror (Espejo)?",["Cambiar el nombre del archivo","Crear una copia reflejada de un objeto","Aumentar el brillo de la pantalla","Cerrar el diseño"],1,"mirror"],
+["¿Qué debes hacer para seleccionar un objeto?",["Hacer clic sobre el objeto","Apagar la computadora","Abrir otro navegador","Presionar Enter varias veces"],0,"select"],
+["¿Qué función cumple el botón Importar (Import)?",["Eliminar figuras","Cambiar la contraseña","Incorporar archivos o modelos externos compatibles","Cerrar sesión"],2,"import"],
+["¿Qué formato es común para exportar modelos 3D destinados a impresión?",["MP3","STL","DOCX","JPG"],1,"file"],
+["¿Qué permite hacer la herramienta de vista (ViewCube)?",["Cambiar la perspectiva y orientación de la vista","Cambiar la contraseña","Eliminar el diseño","Enviar correos"],0,"view"],
+["¿Qué debes hacer para conservar tu proyecto en Tinkercad?",["Cerrar el navegador inmediatamente","Eliminar los objetos","Verificar que el diseño se guarde en tu cuenta","Apagar el monitor"],2,"save"]
+];
+const icons = {
+cube:'<path d="M60 35 100 15 140 35 100 57Z" fill="#a6d8f5" stroke="#24618b" stroke-width="3"/><path d="M60 35v48l40 22V57Z" fill="#559dcc" stroke="#24618b" stroke-width="3"/><path d="M100 57v48l40-22V35Z" fill="#2876aa" stroke="#24618b" stroke-width="3"/>',
+sphere:'<circle cx="100" cy="58" r="42" fill="#b887df" stroke="#69408e" stroke-width="3"/><ellipse cx="85" cy="40" rx="14" ry="8" fill="#e7d1f7"/>',
+grid:'<path d="M35 25h130v75H35z" fill="#e3f2fc" stroke="#397aa5" stroke-width="3"/><path d="M60 25v75M85 25v75M110 25v75M135 25v75M35 50h130M35 75h130" stroke="#83b6d5" stroke-width="2"/>',
+resize:'<rect x="55" y="28" width="90" height="62" rx="5" fill="#9bc9e8" stroke="#28648c" stroke-width="3"/><path d="M45 20v-9m0 0h9m-9 0 15 15M155 98v9m0 0h-9m9 0-15-15" stroke="#28648c" stroke-width="4" fill="none"/>',
+rotate:'<path d="M145 42a48 48 0 1 0 5 37" fill="none" stroke="#2876aa" stroke-width="8" stroke-linecap="round"/><path d="m133 25 17 17-22 4" fill="#2876aa"/><path d="M75 48h50v38H75z" fill="#9bc9e8" stroke="#28648c" stroke-width="3"/>',
+align:'<path d="M100 15v90M35 58h130" stroke="#24618b" stroke-width="3" stroke-dasharray="5 4"/><rect x="48" y="35" width="42" height="45" fill="#8cc6e8" stroke="#24618b" stroke-width="3"/><rect x="90" y="48" width="62" height="45" fill="#d4a0ed" stroke="#69408e" stroke-width="3"/>',
+group:'<rect x="40" y="32" width="65" height="58" rx="5" fill="#8cc6e8" stroke="#24618b" stroke-width="3"/><rect x="85" y="48" width="65" height="48" rx="5" fill="#d4a0ed" stroke="#69408e" stroke-width="3"/><path d="M70 20h50" stroke="#16834a" stroke-width="5"/>',
+hole:'<rect x="45" y="25" width="110" height="72" rx="7" fill="#8cc6e8" stroke="#24618b" stroke-width="3"/><ellipse cx="100" cy="60" rx="24" ry="17" fill="white" stroke="#bd3030" stroke-width="3" stroke-dasharray="5 3"/>',
+duplicate:'<rect x="45" y="35" width="65" height="55" fill="#8cc6e8" stroke="#24618b" stroke-width="3"/><rect x="75" y="20" width="65" height="55" fill="#d4a0ed" stroke="#69408e" stroke-width="3"/>',
+undo:'<path d="M70 38 40 60l30 22V67h35a25 25 0 0 1 25 25" fill="none" stroke="#2876aa" stroke-width="8" stroke-linejoin="round"/>',
+ruler:'<rect x="35" y="40" width="130" height="38" rx="4" fill="#f5cf72" stroke="#8b6720" stroke-width="3"/><path d="M55 40v17m20-17v11m20-11v17m20-17v11m20-11v17" stroke="#8b6720" stroke-width="3"/>',
+mirror:'<path d="M100 18v82" stroke="#24618b" stroke-width="4" stroke-dasharray="5 4"/><path d="M85 35 55 55v30l30-15Z" fill="#8cc6e8" stroke="#24618b" stroke-width="3"/><path d="m115 35 30 20v30l-30-15Z" fill="#d4a0ed" stroke="#69408e" stroke-width="3"/>',
+select:'<path d="m65 20 65 53-30 5-13 27Z" fill="#8cc6e8" stroke="#24618b" stroke-width="4"/>',
+import:'<path d="M100 15v58m-20-20 20 20 20-20" stroke="#2876aa" stroke-width="8" fill="none"/><path d="M45 75v25h110V75" fill="none" stroke="#16834a" stroke-width="6"/>',
+file:'<path d="M55 20h55l25 25v65H55Z" fill="#d7eafa" stroke="#24618b" stroke-width="3"/><path d="M110 20v27h25" fill="none" stroke="#24618b" stroke-width="3"/><text x="90" y="83" font-size="20" text-anchor="middle" fill="#24618b" font-weight="bold">STL</text>',
+view:'<path d="M100 18 140 40v45l-40 22-40-22V40Z" fill="#8cc6e8" stroke="#24618b" stroke-width="3"/><path d="M100 18v44l40-22M100 62 60 40m40 22v45" stroke="#24618b" stroke-width="3"/>',
+save:'<path d="M45 20h95l15 15v75H45Z" fill="#d7eafa" stroke="#24618b" stroke-width="3"/><rect x="65" y="20" width="55" height="28" fill="#8cc6e8"/><rect x="65" y="68" width="70" height="42" fill="#fff" stroke="#24618b" stroke-width="3"/><path d="m78 87 12 12 28-30" fill="none" stroke="#16834a" stroke-width="5"/>',
+web:'<circle cx="100" cy="60" r="42" fill="#d7eafa" stroke="#24618b" stroke-width="3"/><path d="M58 60h84M100 18c-24 25-24 59 0 84m0-84c24 25 24 59 0 84M67 35h66M67 85h66" fill="none" stroke="#24618b" stroke-width="2"/>'
+};
+const quiz=document.getElementById('quiz');
+let attempt=0, locked=false;
+function render(){
+ quiz.innerHTML='';
+ questions.forEach((q,i)=>{
+  const card=document.createElement('section');card.className='question';card.id='q'+i;
+  const svg=`<svg viewBox="0 0 200 120" role="img" aria-label="Ilustración relacionada con la pregunta ${i+1}"><g>${icons[q[3]]||icons.cube}</g></svg>`;
+  card.innerHTML=`<h3>${i+1}. ${q[0]}</h3><div class="visual">${svg}</div><div class="options">${q[1].map((op,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}"><span><b>${'ABCD'[j]})</b> ${op}</span></label>`).join('')}</div><div class="feedback" id="f${i}"></div>`;
+  quiz.appendChild(card);
+ });
+ quiz.addEventListener('change',updateProgress);
+ updateProgress();
+}
+function updateProgress(){
+ const n=questions.filter((q,i)=>document.querySelector(`input[name=q${i}]:checked`)).length;
+ document.getElementById('progressLabel').textContent=`Respondidas: ${n} de 20`;
+ document.getElementById('progress').style.width=(n/20*100)+'%';
+}
+function gradeQuiz(){
+ if(locked)return;
+ const missing=questions.findIndex((q,i)=>!document.querySelector(`input[name=q${i}]:checked`));
+ if(missing!==-1){alert(`Responde la pregunta ${missing+1} antes de calificar.`);document.getElementById('q'+missing).scrollIntoView({behavior:'smooth'});return;}
+ let score=0;
+ questions.forEach((q,i)=>{
+  const chosen=Number(document.querySelector(`input[name=q${i}]:checked`).value);
+  const f=document.getElementById('f'+i);
+  if(chosen===q[2]){score++;f.className='feedback correct';f.textContent='✓ Correcto';}
+  else{f.className='feedback wrong';f.textContent=`✗ Incorrecto. Respuesta correcta: ${'ABCD'[q[2]]}) ${q[1][q[2]]}`;}
+ });
+ attempt++;locked=true;
+ document.querySelectorAll('input[type=radio]').forEach(x=>x.disabled=true);
+ document.getElementById('attemptLabel').textContent=`Intentos utilizados: ${attempt} de 2`;
+ document.getElementById('submitBtn').disabled=true;
+ const name=document.getElementById('student').value.trim();
+ const result=document.getElementById('result');result.style.display='block';
+ result.innerHTML=`<div class="score">${score}/20</div><h2>${score>=18?'¡Excelente trabajo!':score>=14?'¡Muy bien!':score>=11?'¡Buen esfuerzo!':'Sigue practicando'}</h2><p><b>${name?`Estudiante: ${escapeHTML(name)} · `:''}Intento ${attempt} de 2</b></p><p>Correctas: ${score} · Incorrectas: ${20-score}</p><p>${attempt===1?'Puedes revisar tus respuestas y realizar un segundo y último intento.':'Evaluación finalizada. Has utilizado tus dos intentos.'}</p>`;
+ if(attempt<2)document.getElementById('resetBtn').disabled=false;
+ result.scrollIntoView({behavior:'smooth'});
+}
+function resetQuiz(){
+ if(attempt>=2)return;
+ locked=false;
+ document.querySelectorAll('input[type=radio]').forEach(x=>{x.disabled=false;x.checked=false;});
+ document.querySelectorAll('.feedback').forEach(x=>x.textContent='');
+ document.getElementById('result').style.display='none';
+ document.getElementById('submitBtn').disabled=false;
+ document.getElementById('resetBtn').disabled=true;
+ updateProgress();window.scrollTo({top:0,behavior:'smooth'});
+}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+render();
+</script>
+</body>
+</html>
